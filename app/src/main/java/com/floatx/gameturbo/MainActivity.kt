@@ -79,7 +79,9 @@ fun App(onStable: () -> Unit = {}) {
     val ctx = LocalContext.current
     val haze = remember { HazeState() }
     var tab by remember { mutableIntStateOf(0) }
-    var intro by remember { mutableStateOf(!C.safe) }
+    val introMode = remember { Prefs(ctx).gi("intro_mode", 0) }
+    val introSeen = remember { Prefs(ctx).gb("intro_seen", false) }
+    var introStage by remember { mutableIntStateOf(if (C.safe || introMode == 2 || (introMode == 1 && introSeen)) 0 else 1) }
     var gate by remember { mutableStateOf(!C.safe && !DataPack.ready(ctx) && BuildConfig.DATA_URL.isNotEmpty()) }
     remember { val pf = Prefs(ctx); C.extraThemes = DataPack.themes(ctx); C.themeIdx = pf.theme; C.wallIdx = pf.wall; 0 }
     var shizuku by remember { mutableStateOf(false) }
@@ -101,7 +103,7 @@ fun App(onStable: () -> Unit = {}) {
                 Image(painterResource(R.drawable.logo), null, Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Game Turbo", color = C.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("FlowDeck", color = C.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text("Game Booster & Floating Window", color = C.Dim, fontSize = 12.sp)
                 }
                 Glass(corner = 14.dp) {
@@ -117,7 +119,7 @@ fun App(onStable: () -> Unit = {}) {
                 when (tab) {
                     0 -> TurboScreen(haze, shizuku, ram)
                     1 -> AppsScreen(shizuku)
-                    2 -> WindowScreen(haze, shizuku, overlay)
+                    2 -> SetupScreen(haze)
                     3 -> ToolsScreen(haze, shizuku)
                     else -> SettingsScreen(haze, shizuku)
                 }
@@ -132,7 +134,8 @@ fun App(onStable: () -> Unit = {}) {
                 }
             }
         }
-        if (intro) IntroScreen { intro = false }
+        if (introStage == 1) IntroVideo(onDone = { Prefs(ctx).sb("intro_seen", true); introStage = 0 }, onFail = { introStage = 2 })
+        else if (introStage == 2) IntroScreen { introStage = 0 }
         else if (gate) DataScreen { gate = false; C.extraThemes = DataPack.themes(ctx); C.themeIdx = Prefs(ctx).theme }
     }
 }
@@ -141,7 +144,7 @@ fun App(onStable: () -> Unit = {}) {
 fun NavItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
     Column(
         Modifier.clip(RoundedCornerShape(18.dp))
-            .background(if (selected) Color(0x552B7BFF) else Color.Transparent)
+            .background(if (selected) C.Blue.copy(alpha = 0.4f) else Color.Transparent)
             .clickable { onClick() }.padding(12.dp, 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -166,10 +169,10 @@ fun Backdrop() {
         val w = wall
         if (C.wallIdx > 0 && w != null) {
             Image(w, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-            Box(Modifier.fillMaxSize().background(Color(0x77020510)))
+            Box(Modifier.fillMaxSize().background(Color(0x77050506)))
         } else {
             Canvas(Modifier.fillMaxSize()) {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF040B22), Color(0xFF020510))))
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF121214), Color(0xFF050506))))
                 val r = size.width * 0.8f
                 val a = Offset(size.width * 0.15f, size.height * 0.2f)
                 val b = Offset(size.width * 0.9f, size.height * 0.75f)
@@ -359,7 +362,7 @@ fun WindowScreen(haze: HazeState, shizuku: Boolean, overlay: Boolean) {
             Column {
                 StepRow(
                     shizuku, "1. Shizuku",
-                    "Buka app Shizuku → Start via Wireless Debugging, lalu izinkan Game Turbo.", "Izinkan"
+                    "Buka app Shizuku → Start via Wireless Debugging, lalu izinkan FlowDeck.", "Izinkan"
                 ) { runCatching { Shizuku.requestPermission(100) }.onFailure { msg = "Shizuku belum berjalan. Start dulu di app Shizuku." } }
                 StepRow(overlay, "2. Tampil di atas app lain", "Dibutuhkan untuk bubble & panel mengambang.", "Buka") {
                     ctx.startActivity(
@@ -395,47 +398,4 @@ fun BigButton(text: String, onClick: () -> Unit) {
             .clickable { onClick() }.padding(14.dp),
         contentAlignment = Alignment.Center
     ) { Text(text, color = Color.White, fontWeight = FontWeight.SemiBold) }
-}
-
-@Composable
-fun ToolsScreen(haze: HazeState, shizuku: Boolean) {
-    val scope = rememberCoroutineScope()
-    var msg by remember { mutableStateOf("") }
-    val ctx = LocalContext.current
-    var rec by remember { mutableStateOf(false) }
-    val tools = listOf(
-        Triple(Icons.Rounded.Videocam, "Perekam Layar") { rec = !rec; (if (rec) Tools.recStart() else Tools.recStop()).ifBlank { if (rec) "Merekam (maks 3 menit)" else "Rekaman disimpan di Movies" } },
-        Triple(Icons.Rounded.Bolt, "Crosshair") {
-            ctx.startForegroundService(Intent(ctx, OverlayService::class.java).setAction("xh_toggle")); "Crosshair diubah"
-        },
-        Triple(Icons.Rounded.Bedtime, "Jam Gaming") {
-            ctx.startForegroundService(Intent(ctx, OverlayService::class.java).setAction("clock_toggle")); "Jam diubah"
-        },
-        Triple(Icons.Rounded.Speed, "Monitor FPS/CPU/GPU") {
-            ctx.startForegroundService(Intent(ctx, OverlayService::class.java).setAction("hud_toggle")); "Monitor diubah"
-        },
-        Triple(Icons.Rounded.Memory, "Pembersih Memori") { Tools.cleanMemory() },
-        Triple(Icons.Rounded.CropFree, "Screenshot") { Tools.screenshot() },
-        Triple(Icons.Rounded.Bedtime, "Mode Jangan Ganggu") { Tools.dnd(true) },
-        Triple(Icons.Rounded.BatterySaver, "Penghemat Baterai") { Tools.batterySaver(true) },
-    )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        tools.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { (ic, name, act) ->
-                    Glass(Modifier.weight(1f).clickable {
-                        if (!shizuku) msg = "Aktifkan Shizuku dulu"
-                        else scope.launch(Dispatchers.IO) { msg = act().ifBlank { "$name: selesai" } }
-                    }, haze) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(ic, null, tint = C.Cyan, modifier = Modifier.size(38.dp))
-                            Spacer(Modifier.height(8.dp))
-                            Text(name, color = C.Text, fontSize = 13.sp, textAlign = TextAlign.Center)
-                        }
-                    }
-                }
-            }
-        }
-        if (msg.isNotEmpty()) Text(msg, color = C.Cyan, fontSize = 13.sp)
-    }
 }

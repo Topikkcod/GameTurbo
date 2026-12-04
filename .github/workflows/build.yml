@@ -14,10 +14,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.10.2 }
       - name: Build APK
-        run: gradle assembleDebug --no-daemon -PdataUrl=https://github.com/${{ github.repository }}/releases/download/data/gt-assets.zip
+        run: gradle assembleDebug --no-daemon -PdataUrl=https://github.com/${{ github.repository }}/releases/download/data/gt-assets.zip -Prepo=${{ github.repository }}
       - uses: actions/upload-artifact@v4
         with:
-          name: GameTurbo-debug
+          name: FlowDeck-debug
           path: app/build/outputs/apk/debug/*.apk
       - name: Zip paket data
         run: cd packs && zip -r ../gt-assets.zip .
@@ -26,15 +26,18 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: data
-          name: Data Game Turbo
+          name: Data FlowDeck
           prerelease: true
           files: gt-assets.zip
+      - name: Baca versionCode
+        run: echo "VC=$(grep -oP 'versionCode = \K\d+' app/build.gradle.kts)" >> $GITHUB_ENV
       - name: Publish APK (link download untuk semua orang)
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
+          body: "versionCode=${{ env.VC }}"
           tag_name: latest-apk
-          name: Game Turbo (APK terbaru)
+          name: FlowDeck (APK terbaru)
           files: app/build/outputs/apk/debug/app-debug.apk
 
   smoke:
@@ -44,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: GameTurbo-debug
+          name: FlowDeck-debug
           path: apk
       - name: Enable KVM
         run: |

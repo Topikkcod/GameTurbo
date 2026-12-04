@@ -219,7 +219,7 @@ fun IntroScreen(onDone: () -> Unit) {
             }
             Column(Modifier.align(Alignment.Center).offset(y = 100.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row {
-                    "GAME TURBO".forEachIndexed { i, ch ->
+                    "FLOWDECK".forEachIndexed { i, ch ->
                         val la = ((k - 0.3f - i * 0.08f) / 0.25f).coerceIn(0f, 1f)
                         Text(
                             ch.toString(), color = C.Text, fontSize = 28.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp,
@@ -260,6 +260,7 @@ fun SettingsScreen(haze: HazeState, shizuku: Boolean) {
     var winSize by remember { mutableIntStateOf(prefs.winSize) }
     var engineSel by remember { mutableIntStateOf(prefs.engine) }
     var killClose by remember { mutableStateOf(prefs.killOnClose) }
+    var freshInst by remember { mutableStateOf(prefs.freshInstance) }
     var walls by remember { mutableStateOf(DataPack.walls(ctx)) }
     var dlMsg by remember { mutableStateOf("") }
     var sounds by remember { mutableStateOf(DataPack.sounds(ctx)) }
@@ -361,15 +362,15 @@ fun SettingsScreen(haze: HazeState, shizuku: Boolean) {
             }
         }
         Glass(Modifier.fillMaxWidth(), haze) {
-            Section("Mesin jendela mengambang") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip("Overlay (disarankan)", engineSel == 0) { engineSel = 0; prefs.engine = 0 }
-                    Chip("Freeform Android", engineSel == 1) { engineSel = 1; prefs.engine = 1 }
-                }
+            Section("Perilaku jendela") {
                 Chip(if (killClose) "Hentikan app saat jendela ditutup: AKTIF" else "Hentikan app saat jendela ditutup: MATI", killClose) {
                     killClose = !killClose; prefs.killOnClose = killClose
                 }
-                Text("Overlay: app jalan di layar virtual, selalu di atas game dan tidak memunculkan tombol navigasi. Freeform: jendela asli Android, bisa tertutup game.", color = C.Dim, fontSize = 12.sp)
+                Chip(if (freshInst) "Mulai ulang app saat dibuka di jendela: AKTIF" else "Mulai ulang app saat dibuka di jendela: MATI", freshInst) {
+                    freshInst = !freshInst; prefs.freshInstance = freshInst
+                }
+                Text("Aktif = app dihentikan dulu supaya tidak membawa lu keluar dari game ke app tersebut (mis. WhatsApp). Pesan WhatsApp tetap masuk lagi setelah dibuka.", color = C.Dim, fontSize = 12.sp)
+                Text("Jendela berjalan di layar virtual milik FlowDeck: selalu di atas game dan tidak memunculkan tombol navigasi.", color = C.Dim, fontSize = 12.sp)
             }
         }
         Glass(Modifier.fillMaxWidth(), haze) {
@@ -414,11 +415,12 @@ fun SettingsScreen(haze: HazeState, shizuku: Boolean) {
                 Text("Putar lewat bubble → Jendela Mini → Video.", color = C.Dim, fontSize = 12.sp)
             }
         }
+        MoreSettings(haze)
         Glass(Modifier.fillMaxWidth(), haze) {
             Section("Lainnya") {
                 Chip("Reset Aplikasi Favorit", false) { prefs.favs = emptySet(); msg = "Favorit direset" }
                 if (msg.isNotEmpty()) Text(msg, color = C.Cyan, fontSize = 13.sp)
-                Text("Game Turbo 1.3.0. Shizuku: " + if (shizuku) "aktif" else "mati", color = C.Dim, fontSize = 12.sp)
+                Text("FlowDeck ${Updater.versionName(ctx)}. Shizuku: " + if (shizuku) "aktif" else "mati", color = C.Dim, fontSize = 12.sp)
             }
         }
     }
@@ -428,7 +430,7 @@ fun SettingsScreen(haze: HazeState, shizuku: Boolean) {
 fun CrashScreen(text: String, onContinue: () -> Unit) {
     val clip = androidx.compose.ui.platform.LocalClipboardManager.current
     Column(Modifier.fillMaxSize().background(C.Bg).systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Game Turbo mengalami error", color = C.Red, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text("FlowDeck mengalami error", color = C.Red, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Text("Tekan Salin lalu kirim teks ini ke Claude supaya bisa diperbaiki.", color = C.Dim, fontSize = 13.sp)
         androidx.compose.foundation.text.selection.SelectionContainer(Modifier.weight(1f)) {
             Text(text.take(6000), color = C.Text, fontSize = 11.sp, modifier = Modifier.verticalScroll(rememberScrollState()))
@@ -473,7 +475,7 @@ fun DataScreen(onDone: () -> Unit) {
         Image(painterResource(R.drawable.logo), null, Modifier.size(96.dp).clip(RoundedCornerShape(22.dp)))
         Spacer(Modifier.height(20.dp))
         Text("Menyiapkan data", color = C.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text("Pertama kali dibuka, Game Turbo mengunduh wallpaper dan paket tema ke HP ini. Sebaiknya pakai WiFi.", color = C.Dim, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+        Text("Pertama kali dibuka, FlowDeck mengunduh wallpaper dan paket tema ke HP ini. Sebaiknya pakai WiFi.", color = C.Dim, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.height(24.dp))
         Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(Color(0x33FFFFFF))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(Brush.horizontalGradient(listOf(C.Blue, C.Cyan))))

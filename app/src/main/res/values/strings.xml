@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">FlowDeck</string>
+    <string name="sc_game">Mode bermain</string>
+    <string name="sc_browser">Browser mengambang</string>
+    <string name="sc_split">Bagi layar</string>
+    <string name="sc_panic">Panik</string>
+    <string name="tile_label">Mode bermain</string>
+</resources>

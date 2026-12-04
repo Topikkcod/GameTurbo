@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 
-class Snap(val fps: Int?, val cpu: Int?, val gpu: String, val temp: Float?, val ram: String, val ping: Int?)
+class Snap(val fps: Int?, val cpu: Int?, val gpu: String, val temp: Float?, val ram: String, val ping: Int?, val down: Long = 0, val up: Long = 0)
 
 /**
  * Pembaca statistik lewat Shizuku (cara yang dipakai app seperti FPS Meter / TakoStats):
@@ -19,7 +19,7 @@ object Stats {
     private var pIdle = 0L
     private var fgPkg = ""
     private var fgAt = 0L
-    private val system = Regex("StatusBar|NavigationBar|Wallpaper|ScreenDecor|Bubble|Game Turbo|gameturbo|InputMethod|Dim|pip-dismiss|SurfaceView\\[com\\.android\\.systemui")
+    private val system = Regex("StatusBar|NavigationBar|Wallpaper|ScreenDecor|Bubble|FlowDeck|gameturbo|InputMethod|Dim|pip-dismiss|SurfaceView\\[com\\.android\\.systemui")
 
     fun start() { Shell.run("dumpsys SurfaceFlinger --timestats -enable -clear") }
 
@@ -75,6 +75,7 @@ object Stats {
     fun sample(ctx: Context, dtSec: Double): Snap {
         val b = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val t = b?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)?.takeIf { it > 0 }?.let { it / 10f }
-        return Snap(fps(dtSec), cpu(), gpu(), t, Tools.ram(ctx).removePrefix("RAM "), ping())
+        val r = Net.rates()
+        return Snap(fps(dtSec), cpu(), gpu(), t, Tools.ram(ctx).removePrefix("RAM "), ping(), r.first, r.second)
     }
 }

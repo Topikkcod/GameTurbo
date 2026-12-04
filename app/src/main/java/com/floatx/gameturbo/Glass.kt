@@ -26,13 +26,13 @@ fun Glass(
 ) {
     val shape = RoundedCornerShape(corner)
     val fill = if (haze != null)
-        Brush.verticalGradient(listOf(C.Blue.copy(alpha = 0.33f), Color(0x66071230)))
+        Brush.verticalGradient(listOf(C.Blue.copy(alpha = 0.33f), Color(0x66141416)))
     else
-        Brush.verticalGradient(listOf(C.Blue.copy(alpha = 0.25f).compositeOver(Color(0xEE071230)), Color(0xF2071230)))
+        Brush.verticalGradient(listOf(C.Blue.copy(alpha = 0.25f).compositeOver(Color(0xEE141416)), Color(0xF2141416)))
     Box(
         modifier
             .clip(shape)
-            .let { m -> if (haze != null && !C.safe) m.hazeEffect(haze) { blurRadius = 24.dp; backgroundColor = Color(0xFF030814) } else m }
+            .let { m -> if (haze != null && !C.safe) m.hazeEffect(haze) { blurRadius = 24.dp; backgroundColor = Color(0xFF0B0B0C) } else m }
             .background(fill)
             .border(
                 1.dp,

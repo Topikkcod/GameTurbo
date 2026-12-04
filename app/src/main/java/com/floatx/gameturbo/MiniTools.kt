@@ -35,7 +35,7 @@ import java.util.Locale
 @Composable
 fun MiniBtn(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x44338BFF)).clickable { onClick() }.padding(vertical = 10.dp),
+        modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x2AFFFFFF)).clickable { onClick() }.padding(vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) { Text(label, color = C.Text, fontSize = 13.sp, textAlign = TextAlign.Center) }
 }
@@ -154,6 +154,7 @@ fun Hud(s: Snap?) {
             HudCell("CPU", s?.cpu?.let { "$it%" } ?: "--", C.Text)
             HudCell("GPU", s?.gpu ?: "--", C.Text)
             HudCell("Ping", s?.ping?.let { "$it ms" } ?: "--", if ((s?.ping ?: 0) in 1..80) C.Green else Color(0xFFFFC857))
+            HudCell("Unduh", Net.fmt(s?.down ?: 0L), C.Text)
             HudCell("Suhu", s?.temp?.let { "%.0f°C".format(it) } ?: "--", C.Text)
         }
     }
@@ -194,7 +195,7 @@ fun TimerMini() {
 fun VideoMini(prefs: Prefs) {
     val uri = prefs.video
     if (uri.isEmpty()) {
-        Text("Belum ada video. Buka app Game Turbo → tab Setelan → Pilih Video.", color = C.Dim, fontSize = 12.sp)
+        Text("Belum ada video. Buka app FlowDeck → tab Setelan → Pilih Video.", color = C.Dim, fontSize = 12.sp)
         return
     }
     AndroidView(

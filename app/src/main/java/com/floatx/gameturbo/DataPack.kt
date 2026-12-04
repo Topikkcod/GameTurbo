@@ -11,7 +11,7 @@ import java.util.zip.ZipInputStream
 /** Paket data (wallpaper, dll) diunduh di HP pengguna saat pertama kali app dibuka, bukan dibundel di APK. */
 object DataPack {
     fun dir(ctx: Context) = File(ctx.filesDir, "packs")
-    const val VERSION = "2"
+    const val VERSION = "3"
     fun ready(ctx: Context) = runCatching { File(dir(ctx), "ready").readText().trim() == VERSION }.getOrDefault(false)
 
     fun sounds(ctx: Context): List<File> =

@@ -1,0 +1,22 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="game" android:enabled="true" android:shortcutShortLabel="@string/sc_game" android:shortcutLongLabel="@string/sc_game">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.floatx.gameturbo" android:targetClass="com.floatx.gameturbo.ActionActivity">
+            <extra android:name="act" android:value="game_toggle" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="browser" android:enabled="true" android:shortcutShortLabel="@string/sc_browser" android:shortcutLongLabel="@string/sc_browser">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.floatx.gameturbo" android:targetClass="com.floatx.gameturbo.ActionActivity">
+            <extra android:name="act" android:value="browser" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="split" android:enabled="true" android:shortcutShortLabel="@string/sc_split" android:shortcutLongLabel="@string/sc_split">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.floatx.gameturbo" android:targetClass="com.floatx.gameturbo.ActionActivity">
+            <extra android:name="act" android:value="split" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="panic" android:enabled="true" android:shortcutShortLabel="@string/sc_panic" android:shortcutLongLabel="@string/sc_panic">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.floatx.gameturbo" android:targetClass="com.floatx.gameturbo.ActionActivity">
+            <extra android:name="act" android:value="panic" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -14,6 +14,8 @@ import androidx.core.graphics.drawable.toBitmap
 import rikka.shizuku.Shizuku
 
 val BuiltinThemes = listOf(
+    Triple("Psikologis", Color(0xFF8B1E2D), Color(0xFFB3243A)),
+    Triple("Abu", Color(0xFF4A4A50), Color(0xFFB8B8BE)),
     Triple("Biru", Color(0xFF1E6BFF), Color(0xFF33C4FF)),
     Triple("Ungu", Color(0xFF7B4DFF), Color(0xFFC084FC)),
     Triple("Hijau", Color(0xFF10B981), Color(0xFF6EE7B7)),
@@ -26,11 +28,11 @@ object C {
     var safe by androidx.compose.runtime.mutableStateOf(false)
     var themeIdx by mutableIntStateOf(0)
     var wallIdx by mutableIntStateOf(0)
-    val Bg = Color(0xFF030814)
+    val Bg = Color(0xFF0B0B0C)
     val Blue: Color get() = all.getOrElse(themeIdx) { BuiltinThemes[0] }.second
     val Cyan: Color get() = all.getOrElse(themeIdx) { BuiltinThemes[0] }.third
-    val Text = Color(0xFFEAF4FF)
-    val Dim = Color(0xFF8DA6C9)
+    val Text = Color(0xFFD8D8DC)
+    val Dim = Color(0xFF8A8A90)
     val Green = Color(0xFF34D399)
     val Red = Color(0xFFFF5C6C)
 }
@@ -40,6 +42,16 @@ object Shell {
     fun ready(): Boolean = try {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
     } catch (e: Throwable) { false }
+
+    fun bytes(cmd: String): ByteArray? = try {
+        val m = Shizuku::class.java.getDeclaredMethod(
+            "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java
+        )
+        m.isAccessible = true
+        val p = m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process
+        val b = p.inputStream.readBytes()
+        p.waitFor(); b
+    } catch (e: Throwable) { null }
 
     fun run(cmd: String): String = try {
         val m = Shizuku::class.java.getDeclaredMethod(
@@ -115,6 +127,14 @@ object Tools {
 
 class Prefs(ctx: Context) {
     private val sp = ctx.getSharedPreferences("gt", 0)
+    fun gi(k: String, d: Int) = sp.getInt(k, d)
+    fun si(k: String, v: Int) { sp.edit().putInt(k, v).apply() }
+    fun gb(k: String, d: Boolean) = sp.getBoolean(k, d)
+    fun sb(k: String, v: Boolean) { sp.edit().putBoolean(k, v).apply() }
+    fun gs(k: String, d: String = "") = sp.getString(k, d) ?: d
+    fun ss(k: String, v: String) { sp.edit().putString(k, v).apply() }
+    fun all(): Map<String, *> = sp.all
+    fun edit() = sp.edit()
     var favs: Set<String>
         get() = sp.getStringSet("favs", emptySet())!!.toSet()
         set(v) { sp.edit().putStringSet("favs", v).apply() }
@@ -154,6 +174,9 @@ class Prefs(ctx: Context) {
     var killOnClose: Boolean
         get() = sp.getBoolean("kill", true)
         set(v) { sp.edit().putBoolean("kill", v).apply() }
+    var freshInstance: Boolean
+        get() = sp.getBoolean("fresh", true)
+        set(v) { sp.edit().putBoolean("fresh", v).apply() }
     var note: String
         get() = sp.getString("note", "")!!
         set(v) { sp.edit().putString("note", v).apply() }
@@ -196,4 +219,18 @@ object SoundFx {
     fun file(ctx: Context, name: String) = java.io.File(java.io.File(DataPack.dir(ctx), "sounds"), name)
     fun playTool(ctx: Context) { val n = Prefs(ctx).toolSound; if (n.isNotEmpty()) play(file(ctx, n)) }
     fun label(f: java.io.File) = f.nameWithoutExtension.substringAfter('_').replace('-', ' ').replaceFirstChar { it.uppercase() }
+}
+
+/** Utilitas sistem lewat Shizuku. */
+object Sys {
+    fun foregroundPkg(): String? =
+        Regex("([a-zA-Z0-9_.]+)/").find(Shell.run("dumpsys activity activities | grep -m1 topResumedActivity"))?.groupValues?.get(1)
+
+    fun battery(ctx: Context): Triple<Int, Float, Boolean> {
+        val b = ctx.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val lvl = (b?.getIntExtra("level", 0) ?: 0) * 100 / (b?.getIntExtra("scale", 100) ?: 100).coerceAtLeast(1)
+        val t = (b?.getIntExtra("temperature", 0) ?: 0) / 10f
+        val st = b?.getIntExtra("status", 0) ?: 0
+        return Triple(lvl, t, st == 2 || st == 5)
+    }
 }
