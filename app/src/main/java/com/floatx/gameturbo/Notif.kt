@@ -9,7 +9,7 @@ import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.MediaPlayer
 import android.media.PlaybackParams
-import android.media.PlaybackState
+import android.media.session.PlaybackState
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.net.Uri
