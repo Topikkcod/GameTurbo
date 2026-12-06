@@ -155,7 +155,7 @@ class DrawKit(private val h: Host) {
 
     fun stop() { h.remove(cv); h.remove(bv); cv = null; bv = null; strokes.clear(); on = false }
 
-    fun setPen(v: Boolean) { pen = v; cl?.let { h.setTouchable(cv, it, v) } }
+    fun penMode(v: Boolean) { pen = v; cl?.let { h.setTouchable(cv, it, v) } }
 }
 
 @Composable
@@ -175,9 +175,9 @@ private fun DrawBar(k: DrawKit) {
     Glass(Modifier.width(44.dp), corner = 14.dp) {
         Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0xFFB3243A.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFE04A.toInt(), 0xFF39FF88.toInt()).forEach { c ->
-                Box(Modifier.size(26.dp).clip(CircleShape).background(Color(c)).clickable { k.color = c; k.setPen(true) })
+                Box(Modifier.size(26.dp).clip(CircleShape).background(Color(c)).clickable { k.color = c; k.penMode(true) })
             }
-            Icon(if (k.pen) Icons.Rounded.Edit else Icons.Rounded.TouchApp, null, tint = C.Text, modifier = Modifier.size(24.dp).clickable { k.setPen(!k.pen) })
+            Icon(if (k.pen) Icons.Rounded.Edit else Icons.Rounded.TouchApp, null, tint = C.Text, modifier = Modifier.size(24.dp).clickable { k.penMode(!k.pen) })
             Icon(Icons.Rounded.Delete, null, tint = C.Text, modifier = Modifier.size(24.dp).clickable { k.strokes.clear() })
             Icon(Icons.Rounded.Close, null, tint = C.Red, modifier = Modifier.size(24.dp).clickable { k.stop() })
         }

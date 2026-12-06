@@ -230,7 +230,7 @@ class FloatEngine(private val h: Host) {
         w.view = v
         if (!h.add(v, l)) return
         wins.add(w); publish(); ensureTicker()
-        if (hidden) setHidden(false)
+        if (hidden) applyHidden(false)
     }
 
     // ------------------------------------------------------------ layar virtual dan peluncuran app
@@ -492,13 +492,13 @@ class FloatEngine(private val h: Host) {
         update(w); publish(); touched(w)
     }
 
-    fun setHidden(b: Boolean) {
+    fun applyHidden(b: Boolean) {
         hidden = b
         fadeStep()
         if (b) h.toast("Jendela disembunyikan. Ketuk panik lagi untuk menampilkan.")
     }
 
-    fun panic() = setHidden(!hidden)
+    fun panic() = applyHidden(!hidden)
 
     fun togglePeek() { peek = !peek; fadeStep(); h.toast(if (peek) "Mode intip: jendela transparan dan tembus sentuh" else "Mode intip mati") }
 
